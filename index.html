@@ -95,6 +95,46 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
   .categories-nav .cat-btn.glow{grid-column:1/-1!important}
 }
 @media(min-width:701px){.categories-nav{flex-wrap:wrap!important;justify-content:center!important}}
+
+/* Compact rectangular order policy */
+.order-policy-box{width:calc(100% - 36px)!important;max-width:980px!important;margin:14px auto 18px!important;padding:12px 18px!important;box-sizing:border-box!important;border-radius:8px!important;display:flex!important;align-items:flex-start!important;gap:12px!important;min-height:0!important;}
+.order-policy-icon{font-size:21px!important;flex:0 0 auto!important;margin-top:3px!important;}
+.order-policy-content{min-width:0!important;flex:1 1 auto!important;}
+.order-policy-content h3{font-size:17px!important;line-height:1.35!important;margin:0 0 7px!important;}
+.order-policy-content p{font-size:13px!important;line-height:1.55!important;margin:5px 0!important;}
+.order-policy-content .payment-warning{font-size:13px!important;padding:8px 12px!important;margin:8px 0 0!important;border-radius:6px!important;text-align:center!important;}
+@media(max-width:700px){.order-policy-box{width:calc(100% - 24px)!important;padding:10px 12px!important;gap:8px!important;margin:10px auto 14px!important}.order-policy-icon{font-size:18px!important}.order-policy-content h3{font-size:15px!important}.order-policy-content p,.order-policy-content .payment-warning{font-size:11px!important;line-height:1.5!important}.order-policy-content .payment-warning{padding:7px 8px!important}}
+
+/* تحديث أزرار زيادة ونقصان الكمية */
+.main-controls{
+  background:#fff8f7 !important;
+  border-top:1px solid #f1dce0 !important;
+  padding:12px 18px !important;
+  margin-top:auto !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:14px !important;
+}
+.main-controls .btn-main{
+  width:38px !important;height:38px !important;
+  border-radius:50% !important;
+  background:#f7e5e9 !important;
+  color:#b85e7d !important;
+  border:1.5px solid #e8b9c8 !important;
+  box-shadow:0 2px 5px rgba(145,75,100,.10) !important;
+  font-size:22px !important;font-weight:700 !important;
+  display:flex !important;align-items:center !important;justify-content:center !important;
+}
+.main-controls .btn-main:last-child{
+  background:#d96f91 !important;color:#fff !important;
+  border-color:#d96f91 !important;
+}
+.main-controls .main-qty{
+  min-width:26px !important;text-align:center !important;
+  color:#8b5364 !important;font-size:19px !important;font-weight:800 !important;
+}
+.main-controls .btn-main:active{transform:scale(.92) !important;}
 </style>
 
 </head>
@@ -164,15 +204,7 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
             <h3 style="text-align:center; color:var(--main-pink); margin-top:35px; margin-bottom:20px;">🍪 مراجعة طلبك 🍪</h3>
             <p class="cart-subtitle">راجعي اختياراتك، وخلّي طلبك أحلى مع ميما 🤎</p>
             <div id="reviewItems"></div>
-            <section class="cart-recommendations" aria-label="منتجات مقترحة">
-                <h4>يمكن يعجبك كمان ✨</h4>
-                <p>إضافات صغيرة تكمل فرحتك</p>
-                <div class="cart-recommendation-grid">
-                    <div class="cart-recommendation"><span class="rec-emoji">🕯️</span><b>شمعة صغيرة ذهبي</b><small>1 ريال</small><button onclick="changeQty('g13','شمعة صغيرة ذهبي',1,1)">+ أضيفي</button></div>
-                    <div class="cart-recommendation"><span class="rec-emoji">⭐</span><b>زينة كيك شكل نجمة</b><small>1 ريال</small><button onclick="changeQty('ki9','زينة للكعك شكل نجمة',1,1)">+ أضيفي</button></div>
-                    <div class="cart-recommendation"><span class="rec-emoji">🎉</span><b>شمعة قبعة احتفال</b><small>2.50 ريال</small><button onclick="changeQty('g3','شمعة قبعة احتفال (أحمر وأبيض)',2.5,1)">+ أضيفي</button></div>
-                </div>
-            </section>
+            
 
                 <div class="store-shipping-badge-box">
                     <div class="badge-shipping-item">
