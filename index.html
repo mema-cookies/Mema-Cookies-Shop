@@ -63,6 +63,21 @@
   .categories-nav{gap:5px !important;padding:8px !important;}
   .categories-nav .cat-btn,.categories-nav .cat-btn.glow{font-size:10px !important;padding:8px 1px !important;}
 }
+
+/* نظام تجاربكم مع ميما */
+.mema-reviews-section{max-width:980px;margin:22px auto;padding:18px 14px;text-align:center}
+.mema-reviews-banner{background:linear-gradient(135deg,#fff,#f8e9e6);border:1px solid #eadbd2;border-radius:18px;padding:20px;color:#654536;box-shadow:0 4px 14px rgba(101,69,54,.06)}
+.mema-reviews-banner h2{margin:0 0 7px;font-size:21px}
+.mema-reviews-banner p{margin:0;color:#8e766b;font-size:13px;line-height:1.8}
+.mema-reviews-open{margin-top:13px;border:0;border-radius:12px;padding:12px 20px;background:#654536;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+#memaCustomerReviewModal{display:none;position:fixed;inset:0;z-index:26000;background:rgba(42,27,22,.72);backdrop-filter:blur(5px);overflow-y:auto;padding:14px 0;box-sizing:border-box}
+#memaCustomerReviewModal .mema-tool-card{max-height:calc(100dvh - 28px);overflow:auto}
+.mema-stars{display:flex;justify-content:center;gap:8px;direction:ltr;margin:10px 0}
+.mema-star{border:0;background:transparent;color:#d9c9bd;font-size:32px;cursor:pointer;padding:2px}
+.mema-star.selected{color:#d7a83e}
+.mema-review-result{display:none;margin-top:14px;padding:15px;border:1px dashed #c28d78;border-radius:15px;background:#fff0f5;text-align:center;overflow-wrap:anywhere}
+.mema-review-code{display:block;font-size:23px;letter-spacing:2px;font-weight:900;color:#654536;margin:8px}
+
 </style>
 
 <style>
@@ -154,6 +169,15 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
         </section>
         
 
+
+
+        <section class="mema-reviews-section" aria-label="تجاربكم مع ميما">
+          <div class="mema-reviews-banner">
+            <h2>🤎 تجاربكم مع ميما</h2>
+            <p>رأيك يهمنا! شاركينا تجربتك وصورتك إن حبيتي، وخذي مكافأتك من ميما.<br>خصم 10٪ للتقييم النصي، و15٪ عند إضافة صورة.</p>
+            <button class="mema-reviews-open" type="button" onclick="openMemaCustomerReview()">✨ شاركينا تجربتك</button>
+          </div>
+        </section>
 
         <section class="order-policy-box" aria-label="سياسة الطلب">
             <div class="order-policy-icon">📋</div>
@@ -248,6 +272,37 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
             <button onclick="openMemaInvoice()" style="background:linear-gradient(110deg,#654536,#946854); color:white; border:0; width:100%; padding:15px; border-radius:15px; margin-top:10px; font-weight:800; font-size:16px; cursor:pointer;"><i class="fas fa-file-invoice"></i> إنشاء فاتورة مصوّرة للطلب</button>
             <button onclick="closeReview()" style="background: #f0f0f0; width: 100%; padding: 12px; border: none; border-radius: 15px; margin-top: 15px; cursor: pointer; font-weight: bold; color: #666;">إغلاق</button>
         </div>
+    </div>
+
+
+    <div id="memaCustomerReviewModal" role="dialog" aria-modal="true" aria-labelledby="memaCustomerReviewTitle">
+      <div class="mema-tool-card">
+        <button type="button" class="mema-tool-secondary" style="width:auto;float:left;margin:0" onclick="closeMemaCustomerReview()">✕ إغلاق</button>
+        <h2 id="memaCustomerReviewTitle">🤎 شاركينا تجربتك</h2>
+        <p class="tool-intro">نقدّر رأيك الصادق، سواء كانت التجربة ممتازة أو فيها شيء نقدر نحسّنه.</p>
+        <form id="memaCustomerReviewForm">
+          <label class="mema-form-label" for="memaReviewName">اسمك (اختياري)</label>
+          <input class="mema-form-control" id="memaReviewName" maxlength="60" autocomplete="name" placeholder="اسمك">
+          <label class="mema-form-label" for="memaReviewEmail">البريد الإلكتروني (اختياري لإرسال نسخة من الكود)</label>
+          <input class="mema-form-control" id="memaReviewEmail" type="email" maxlength="150" autocomplete="email" placeholder="name@example.com">
+          <label class="mema-form-label">تقييمك للتجربة</label>
+          <div class="mema-stars" role="radiogroup" aria-label="عدد النجوم">
+            <button class="mema-star" type="button" data-rating="1" aria-label="نجمة واحدة">★</button>
+            <button class="mema-star" type="button" data-rating="2" aria-label="نجمتان">★</button>
+            <button class="mema-star" type="button" data-rating="3" aria-label="ثلاث نجوم">★</button>
+            <button class="mema-star" type="button" data-rating="4" aria-label="أربع نجوم">★</button>
+            <button class="mema-star" type="button" data-rating="5" aria-label="خمس نجوم">★</button>
+          </div>
+          <label class="mema-form-label" for="memaReviewText">اكتبي لنا تجربتك</label>
+          <textarea class="mema-form-control" id="memaReviewText" rows="4" maxlength="1200" required placeholder="وش أكثر شيء عجبك؟ وهل فيه شيء نقدر نطوره؟"></textarea>
+          <label class="mema-form-label" for="memaReviewPhoto">صورة من طلبك (اختياري — للحصول على خصم 15٪)</label>
+          <input class="mema-form-control" id="memaReviewPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+          <small style="display:block;color:#98796d;line-height:1.7">التقييم النصي يمنحك خصم 10٪، ومع صورة يمنحك خصم 15٪. الصورة لن تظهر في المتجر إلا بعد مراجعتها والموافقة عليها. الصور فقط، وبحد أقصى 5 ميجابايت.</small>
+          <button class="mema-tool-primary" id="memaReviewSubmit" type="submit">إرسال التقييم واستلام الخصم</button>
+        </form>
+        <div id="memaReviewResult" class="mema-review-result" role="status" aria-live="polite"></div>
+        <p class="mema-cart-saved-note">الكود صالح لمدة 30 يومًا ويستخدم مرة واحدة، ولا يجمع مع أي خصم آخر.</p>
+      </div>
     </div>
 
     <div id="memaInvoiceModal" aria-label="فاتورة الطلب">
@@ -1371,6 +1426,112 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
     </script>
 
     <div id="cartToast" role="status" aria-live="polite">✅ تم إضافة المنتج إلى السلة بنجاح 🤎</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+    // إعداد الربط: ضعي رابط مشروع Supabase ومفتاح anon/public فقط هنا.
+    // لا تضعي service_role key داخل ملف الموقع إطلاقاً.
+    const MEMA_SUPABASE_URL = 'https://zeqogcvrknldpltiofbp.supabase.co';
+    const MEMA_SUPABASE_ANON_KEY = 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d';
+    let memaSupabase = null;
+    let memaReviewRating = 0;
+
+    try {
+      if (window.supabase && MEMA_SUPABASE_URL.startsWith('https://') &&
+          MEMA_SUPABASE_ANON_KEY !== 'PUT_SUPABASE_ANON_KEY_HERE') {
+        memaSupabase = window.supabase.createClient(MEMA_SUPABASE_URL, MEMA_SUPABASE_ANON_KEY);
+      }
+    } catch (e) { console.error('Mema Supabase initialization:', e); }
+
+    function openMemaCustomerReview() {
+      document.getElementById('memaCustomerReviewModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMemaCustomerReview() {
+      document.getElementById('memaCustomerReviewModal').style.display = 'none';
+      document.body.style.overflow = '';
+    }
+    document.querySelectorAll('.mema-star').forEach(btn => btn.addEventListener('click', () => {
+      memaReviewRating = Number(btn.dataset.rating);
+      document.querySelectorAll('.mema-star').forEach(star => {
+        star.classList.toggle('selected', Number(star.dataset.rating) <= memaReviewRating);
+        star.setAttribute('aria-pressed', Number(star.dataset.rating) === memaReviewRating ? 'true' : 'false');
+      });
+    }));
+
+    document.getElementById('memaCustomerReviewForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const submit = document.getElementById('memaReviewSubmit');
+      const result = document.getElementById('memaReviewResult');
+      const text = document.getElementById('memaReviewText').value.trim();
+      const file = document.getElementById('memaReviewPhoto').files[0] || null;
+      const name = document.getElementById('memaReviewName').value.trim();
+      const email = document.getElementById('memaReviewEmail').value.trim();
+      if (!memaSupabase) {
+        alert('يلزم أولاً وضع رابط مشروع Supabase ومفتاح anon بعد إعداد قاعدة البيانات. لم يتم إرسال تقييمك.');
+        return;
+      }
+      if (!memaReviewRating) { alert('اختاري عدد النجوم أولاً.'); return; }
+      if (!text) { alert('اكتبي تجربتك أولاً.'); return; }
+      if (file && (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024)) {
+        alert('اختاري صورة JPG أو PNG أو WEBP لا يتجاوز حجمها 5 ميجابايت.'); return;
+      }
+      submit.disabled = true;
+      submit.textContent = 'جارٍ إرسال تقييمك...';
+      result.style.display = 'none';
+      try {
+        let imagePath = null;
+        if (file) {
+          const ext = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+          imagePath = crypto.randomUUID() + '.' + ext;
+          const upload = await memaSupabase.storage.from('mema-review-photos').upload(imagePath, file, {
+            cacheControl: '3600', upsert: false, contentType: file.type
+          });
+          if (upload.error) throw upload.error;
+        }
+        const { data: review, error: insertError } = await memaSupabase
+          .from('mema_reviews')
+          .insert({
+            customer_name: name || null,
+            customer_email: email || null,
+            rating: memaReviewRating,
+            review_text: text,
+            image_path: imagePath,
+            image_status: imagePath ? 'pending' : 'none',
+            status: 'pending'
+          }).select('id').single();
+        if (insertError) throw insertError;
+
+        const { data: coupon, error: couponError } = await memaSupabase
+          .rpc('issue_mema_review_coupon', { p_review_id: review.id });
+        if (couponError) throw couponError;
+
+        result.innerHTML = '<div style="font-size:28px">🎉🤎</div><b>وصلنا تقييمك، شكرًا لك!</b>' +
+          '<p>هذا كود خصمك:</p><span class="mema-review-code"></span>' +
+          '<b>خصم ' + (file ? '15' : '10') + '٪</b><p>صالح لمدة 30 يومًا ويستخدم مرة واحدة.</p>' +
+          '<button type="button" class="mema-tool-primary" id="memaCopyReviewCode">نسخ الكود</button>' +
+          '<small>احتفظي بالكود وقدميه عند الطلب. الصورة (إن وجدت) تنتظر مراجعة ميما قبل نشرها.</small>';
+        result.querySelector('.mema-review-code').textContent = coupon;
+        result.querySelector('#memaCopyReviewCode').addEventListener('click', () => {
+          const codeText = result.querySelector('.mema-review-code').textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeText).then(() => alert('تم نسخ الكود 🤎')).catch(() => alert('انسخي الكود يدويًا 🤎'));
+          } else { alert('انسخي الكود يدويًا 🤎: ' + codeText); }
+        });
+        result.style.display = 'block';
+        document.getElementById('memaCustomerReviewForm').reset();
+        memaReviewRating = 0;
+        document.querySelectorAll('.mema-star').forEach(star => star.classList.remove('selected'));
+      } catch (error) {
+        console.error('Mema review submission:', error);
+        alert('ما قدرنا نحفظ التقييم أو إصدار الكود. تأكدي من إعداد SQL وسياسات التخزين ثم حاولي مرة ثانية.');
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'إرسال التقييم واستلام الخصم';
+      }
+    });
+    </script>
+
 </body>
 </html>
 
