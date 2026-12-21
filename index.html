@@ -385,7 +385,7 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
             });
         }
 
-        const products = [
+        let products = [
             { id: "c1", name: "كوكيز ميما", cat: "cookies", price: 5, desc: "طراوة ولذة - بشوكلت بلجيكي فاخر", imgs: ["3.jpg", "51.jpg", "52.jpg", "53.jpg"] },
             { id: "c2", name: "بايتس كوكيز", cat: "cookies", price: 1, desc: "صغيرة بالحجم - كبيره بالطعم تذوب وتخليك تبتسم", imgs: ["8.jpg", "56.jpg", "57.jpg", "58.jpg", "59.jpg", "60.jpg","b12.jpg"], extras: [{ name: "صوص شوكلاتة بلجيكية", price: 2 }, { name: "صوص فستق", price: 2 }, { name: "صوص كيندر", price: 2 }, { name: "صوص شوكلاتة بيضاء", price: 2 }] },
             { id: "c3", name: "كوكيز حساوي", cat: "cookies", price: 6, desc: "نكهة تراثية - بلمسة عصرية", imgs: ["9.jpg", "40.jpg", "41.jpg", "42.jpg", "43.jpg", "44.jpg"] },
@@ -559,7 +559,7 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
             ];
 
             function productCard(item) {
-                let imgsHtml = item.imgs.map((img, idx) => `<img src="./${img}" alt="صورة المنتج" loading="eager" fetchpriority="high" class="${idx===0?'active':''}" onerror="this.style.display='none'">`).join('');
+                let imgsHtml = item.imgs.map((img, idx) => `<img src="${/^https?:\/\//i.test(img) ? img : `./${img}`}" alt="صورة المنتج" loading="eager" fetchpriority="high" class="${idx===0?'active':''}" onerror="this.style.display='none'">`).join('');
                 let extrasHtml = '';
                 if (item.extras) {
                     extrasHtml = `<div class="extras-container">`;
@@ -617,7 +617,7 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
                 const bestSellers = featuredIds.map(id => products.find(item => item.id === id)).filter(Boolean);
                 if (bestSellers.length) {
                     container.innerHTML += '<div class="best-seller-heading"><b>⭐ الأكثر طلبًا من ميما</b><span>اختيارات تستاهل التجربة</span></div>';
-                    container.innerHTML += `<div class="best-seller-grid">${bestSellers.map(item => `<article class="best-mini-card" onclick="openProductPage('${item.id}')"><img src="./${item.imgs[0]}" alt="${item.name}" loading="lazy" onerror="this.style.opacity='.25'"><div class="best-mini-info"><b>${item.name}</b><span>${item.price} ريال</span><small>اضغطي لاكتشاف المنتج ←</small></div></article>`).join('')}</div>`;
+                    container.innerHTML += `<div class="best-seller-grid">${bestSellers.map(item => `<article class="best-mini-card" onclick="openProductPage('${item.id}')"><img src="${/^https?:\/\//i.test(item.imgs[0]) ? item.imgs[0] : `./${item.imgs[0]}`}" alt="${item.name}" loading="lazy" onerror="this.style.opacity='.25'"><div class="best-mini-info"><b>${item.name}</b><span>${item.price} ريال</span><small>اضغطي لاكتشاف المنتج ←</small></div></article>`).join('')}</div>`;
                 }
             }
 
@@ -1414,6 +1414,48 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
         }
         
         renderMenu(products);
+        // Load products added from the private Mema admin dashboard.
+        (async function loadManagedMemaProducts() {
+            try {
+                const apiUrl = 'https://zeqogcvrknldpltiofbp.supabase.co/rest/v1/mema_products?select=id,name,description,price,category,image_url,active,sort_order&active=eq.true&order=sort_order.asc';
+                const response = await fetch(apiUrl, { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
+                if (!response.ok) throw new Error('تعذر تحميل المنتجات الجديدة');
+                const managed = await response.json();
+                const managedIds = managed.map(p => p.id);
+                let galleryByProduct = {};
+                if (managedIds.length) {
+                    const galleryUrl = 'https://zeqogcvrknldpltiofbp.supabase.co/rest/v1/mema_product_images?select=product_id,image_url,sort_order&product_id=in.(' + managedIds.join(',') + ')&order=sort_order.asc';
+                    const galleryResponse = await fetch(galleryUrl, { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
+                    if (galleryResponse.ok) {
+                        const galleryRows = await galleryResponse.json();
+                        galleryRows.forEach(row => { (galleryByProduct[row.product_id] ||= []).push(row.image_url); });
+                    }
+                }
+                const existing = new Set(products.map(p => String(p.id)));
+                managed.forEach(p => {
+                    if (existing.has(String(p.id))) return;
+                    const gallery = galleryByProduct[p.id] || [];
+                    const imgs = [...new Set([...(p.image_url ? [p.image_url] : []), ...gallery])];
+                    products.push({ id: String(p.id), name: p.name, cat: p.category || 'cookies', price: Number(p.price), desc: p.description || '', imgs: imgs.length ? imgs : [''], extras: [] });
+                });
+                // Load extra gallery images for both existing hard-coded products and database products.
+                const galleryAllUrl = 'https://zeqogcvrknldpltiofbp.supabase.co/rest/v1/mema_product_images?select=product_key,image_url,sort_order&order=sort_order.asc';
+                const galleryAllResponse = await fetch(galleryAllUrl, { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
+                if (galleryAllResponse.ok) {
+                    const allGallery = await galleryAllResponse.json();
+                    allGallery.forEach(row => {
+                        const target = products.find(item => String(item.id) === String(row.product_key));
+                        if (target && row.image_url && !target.imgs.includes(row.image_url)) target.imgs.push(row.image_url);
+                    });
+                }
+                const activeBtn = document.querySelector('.cat-btn.active');
+                const activeText = activeBtn ? activeBtn.getAttribute('onclick') || '' : '';
+                const match = activeText.match(/filterMenu\('([^']+)'/);
+                const category = match ? match[1] : 'all';
+                renderMenu(category === 'all' ? products : products.filter(p => p.cat === category));
+                updateCartUI();
+            } catch (error) { console.warn('Mema managed products:', error); }
+        })();
         updateCartUI();
         updateMemaGiftTypeFields();
         if (memaGiftData) updateMemaGiftPreview();
