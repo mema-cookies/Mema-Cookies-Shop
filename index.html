@@ -1489,21 +1489,16 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
           });
           if (upload.error) throw upload.error;
         }
-        const { data: review, error: insertError } = await memaSupabase
-          .from('mema_reviews')
-          .insert({
-            customer_name: name || null,
-            customer_email: email || null,
-            rating: memaReviewRating,
-            review_text: text,
-            image_path: imagePath,
-            image_status: imagePath ? 'pending' : 'none',
-            status: 'pending'
-          }).select('id').single();
-        if (insertError) throw insertError;
-
+        // Save the review and issue its coupon inside one secure database function.
+        // This avoids requiring public SELECT access to private customer reviews.
         const { data: coupon, error: couponError } = await memaSupabase
-          .rpc('issue_mema_review_coupon', { p_review_id: review.id });
+          .rpc('submit_mema_review_and_issue_coupon', {
+            p_customer_name: name || null,
+            p_customer_email: email || null,
+            p_rating: memaReviewRating,
+            p_review_text: text,
+            p_image_path: imagePath
+          });
         if (couponError) throw couponError;
 
         result.innerHTML = '<div style="font-size:28px">🎉🤎</div><b>وصلنا تقييمك، شكرًا لك!</b>' +
