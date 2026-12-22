@@ -281,10 +281,10 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
         <h2 id="memaCustomerReviewTitle">🤎 شاركينا تجربتك</h2>
         <p class="tool-intro">نقدّر رأيك الصادق، سواء كانت التجربة ممتازة أو فيها شيء نقدر نحسّنه.</p>
         <form id="memaCustomerReviewForm">
-          <label class="mema-form-label" for="memaReviewName">اسمك (اختياري)</label>
-          <input class="mema-form-control" id="memaReviewName" maxlength="60" autocomplete="name" placeholder="اسمك">
-          <label class="mema-form-label" for="memaReviewEmail">البريد الإلكتروني (اختياري لإرسال نسخة من الكود)</label>
-          <input class="mema-form-control" id="memaReviewEmail" type="email" maxlength="150" autocomplete="email" placeholder="name@example.com">
+          <label class="mema-form-label" for="memaReviewName">اسمك (إجباري)</label>
+          <input class="mema-form-control" id="memaReviewName" maxlength="60" required autocomplete="name" placeholder="اسمك">
+          <label class="mema-form-label" for="memaReviewEmail">البريد الإلكتروني (إجباري)</label>
+          <input class="mema-form-control" id="memaReviewEmail" type="email" maxlength="150" required autocomplete="email" placeholder="name@example.com">
           <label class="mema-form-label">تقييمك للتجربة</label>
           <div class="mema-stars" role="radiogroup" aria-label="عدد النجوم">
             <button class="mema-star" type="button" data-rating="1" aria-label="نجمة واحدة">★</button>
@@ -1421,16 +1421,13 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
                 const response = await fetch(apiUrl, { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
                 if (!response.ok) throw new Error('تعذر تحميل المنتجات الجديدة');
                 const managed = await response.json();
-                const managedIds = managed.map(p => p.id);
-                let galleryByProduct = {};
-                if (managedIds.length) {
-                    const galleryUrl = 'https://zeqogcvrknldpltiofbp.supabase.co/rest/v1/mema_product_images?select=product_id,image_url,sort_order&product_id=in.(' + managedIds.join(',') + ')&order=sort_order.asc';
-                    const galleryResponse = await fetch(galleryUrl, { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
-                    if (galleryResponse.ok) {
-                        const galleryRows = await galleryResponse.json();
-                        galleryRows.forEach(row => { (galleryByProduct[row.product_id] ||= []).push(row.image_url); });
-                    }
+                // Apply owner-managed edits to built-in catalog products.
+                const overridesResponse = await fetch('https://zeqogcvrknldpltiofbp.supabase.co/rest/v1/mema_product_overrides?select=product_key,name,description,price,category,image_url', { headers: { apikey: 'sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d', Authorization: 'Bearer sb_publishable_haqVi-T5w6WKqQyWE2kICw_5Y840Y9d' } });
+                if (overridesResponse.ok) {
+                    const overrides = await overridesResponse.json();
+                    overrides.forEach(o => { const target = products.find(item => String(item.id) === String(o.product_key)); if (target) { target.name=o.name; target.desc=o.description||''; target.price=Number(o.price); target.cat=o.category||target.cat; if(o.image_url) target.imgs=[o.image_url,...(target.imgs||[]).filter(u=>u!==o.image_url)]; } });
                 }
+                // Gallery images are loaded below using product_key for all products.
                 const existing = new Set(products.map(p => String(p.id)));
                 managed.forEach(p => {
                     if (existing.has(String(p.id))) return;
@@ -1535,8 +1532,8 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
         // This avoids requiring public SELECT access to private customer reviews.
         const { data: coupon, error: couponError } = await memaSupabase
           .rpc('submit_mema_review_and_issue_coupon', {
-            p_customer_name: name || null,
-            p_customer_email: email || null,
+            p_customer_name: name,
+            p_customer_email: email,
             p_rating: memaReviewRating,
             p_review_text: text,
             p_image_path: imagePath
@@ -1569,6 +1566,7 @@ header::before{background-image:url('logo.jpg')!important;background-repeat:no-r
     });
     </script>
 
+<a href="./Mema_admin_dashboard.html" aria-label="إدارة متجر ميما" style="display:block;width:max-content;margin:18px auto 110px;padding:9px 16px;border:1px solid #ead8cf;border-radius:22px;color:#94796c;background:#fffaf6;text-decoration:none;font:12px Tahoma,Arial,sans-serif">إدارة المتجر</a>
 </body>
 </html>
 
